@@ -1,0 +1,82 @@
+prod:
+  catalog_name: mlops_prod
+  bronze_schema_name: weather_forecast_bronze
+  silver_schema_name: weather_forecast_silver
+  gold_schema_name: weather_forecast_gold
+test:
+  catalog_name: mlops_test
+  bronze_schema_name: weather_forecast_bronze
+  silver_schema_name: weather_forecast_silver
+  gold_schema_name: weather_forecast_gold
+dev:
+  catalog_name: mlops_dev
+  bronze_schema_name: weather_forecast_bronze
+  silver_schema_name: weather_forecast_silver
+  gold_schema_name: weather_forecast_gold
+
+experiment_name_classifier: /Shared/weather-forecast7-classifier
+experiment_name_regressor: /Shared/weather-forecast7-regressor
+
+locations:
+  - name: Guatemala City
+    lat: 14.6349
+    lon: -90.5069
+    department: Guatemala
+  - name: Flores
+    lat: 16.9392
+    lon: -89.8925
+    department: Peten
+  - name: Cuilapa
+    lat: 14.2770
+    lon: -90.2997
+    department: Santa Rosa
+  - name: Escuintla
+    lat: 14.3069
+    lon: -90.7860
+    department: Escuintla
+  - name: San Marcos
+    lat: 14.9700
+    lon: -91.7960
+    department: San Marcos
+  - name: Coban
+    lat: 15.4670
+    lon: -90.3740
+    department: Alta Verapaz
+
+classifier_params:
+  learning_rate: 0.01
+  n_estimators: 500
+  max_depth: 6
+
+regressor_params:
+  learning_rate: 0.01
+  n_estimators: 500
+  max_depth: 6
+
+num_features:
+  - temp
+  - humidity
+  - pressure
+  - cloud_coverage
+  - wind_speed
+  - wind_gust
+  - pop
+  - rain_3h
+  - temp_range
+  - feels_like_diff
+  - humidity_pressure_ratio
+  - rain_cumulative_12h
+  - temp_rolling_avg_12h
+  - humidity_rolling_avg_12h
+  - hour
+  - month
+
+cat_features:
+  - wind_direction_cat
+  - weather_main
+  - is_night
+  - is_windy
+  - day_of_week
+
+target_classifier: will_rain
+target_regressor: next_temp

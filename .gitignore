@@ -1,0 +1,11 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+dist/
+*.egg-info/
+.databricks/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage

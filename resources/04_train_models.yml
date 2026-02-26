@@ -1,0 +1,96 @@
+resources:
+  jobs:
+    train_models:
+      name: "weather-forecast7 - 04 Train Models"
+      description: "DAG condicional: train en paralelo, condition_task, deploy si el modelo mejora."
+
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: "America/Guatemala"
+        pause_status: ${var.schedule_pause_status}
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+            dependencies:
+              - ../dist/weather_forecast7-*.whl
+
+      tasks:
+        - task_key: train_classifier
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/train_classifier.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"
+              - "--git_sha"
+              - "${var.git_sha}"
+              - "--branch"
+              - "${var.branch}"
+              - "--job_run_id"
+              - "{{job.id}}"
+
+        - task_key: train_regressor
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/train_regressor.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"
+              - "--git_sha"
+              - "${var.git_sha}"
+              - "--branch"
+              - "${var.branch}"
+              - "--job_run_id"
+              - "{{job.id}}"
+
+        - task_key: condition_classifier_updated
+          condition_task:
+            op: "EQUAL_TO"
+            left: "{{tasks.train_classifier.values.classifier_updated}}"
+            right: "1"
+          depends_on:
+            - task_key: train_classifier
+
+        - task_key: condition_regressor_updated
+          condition_task:
+            op: "EQUAL_TO"
+            left: "{{tasks.train_regressor.values.regressor_updated}}"
+            right: "1"
+          depends_on:
+            - task_key: train_regressor
+
+        - task_key: deploy_classifier
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/deploy_models.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"
+              - "--model"
+              - "classifier"
+          depends_on:
+            - task_key: condition_classifier_updated
+              outcome: "true"
+
+        - task_key: deploy_regressor
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/deploy_models.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"
+              - "--model"
+              - "regressor"
+          depends_on:
+            - task_key: condition_regressor_updated
+              outcome: "true"

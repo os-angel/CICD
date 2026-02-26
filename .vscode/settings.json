@@ -1,0 +1,14 @@
+{
+    "jupyter.defaultKernel": "databricks",
+    "jupyter.interactiveWindow.cellMarker.codeRegex": "^# Databricks notebook source|^# %%|^# In\\[|^# COMMAND ----------",
+    "jupyter.interactiveWindow.cellMarker.default": "# COMMAND ----------",
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+        }
+    },
+    "databricks.python.envFile": "${workspaceFolder}/.env"
+}

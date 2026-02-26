@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    build_gold:
+      name: "weather-forecast7 - 03 Build Gold"
+      description: "Genera gold_weather con features y los 4 splits de entrenamiento/test. Correr antes de training."
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+            dependencies:
+              - ../dist/weather_forecast7-*.whl
+
+      tasks:
+        - task_key: build_gold
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/build_gold.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"

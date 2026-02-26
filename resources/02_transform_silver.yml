@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    transform_silver:
+      name: "weather-forecast7 - 02 Transform Silver"
+      description: "Transforma Bronze a Silver (star schema de 4 tablas). Correr manualmente post-ingestion."
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+            dependencies:
+              - ../dist/weather_forecast7-*.whl
+
+      tasks:
+        - task_key: transform_silver
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/transform_silver.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"

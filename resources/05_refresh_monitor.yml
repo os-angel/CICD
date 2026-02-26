@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    refresh_monitor:
+      name: "weather-forecast7 - 05 Refresh Monitor"
+      description: "Crea el Lakehouse Monitor en la primera ejecucion. Lanza refresh en ejecuciones posteriores."
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+            dependencies:
+              - ../dist/weather_forecast7-*.whl
+
+      tasks:
+        - task_key: refresh_monitor
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/refresh_monitor.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"

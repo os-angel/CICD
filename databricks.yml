@@ -1,0 +1,50 @@
+bundle:
+  name: weather-forecast7
+
+variables:
+  git_sha:
+    description: Git commit SHA para trazabilidad en MLflow
+    default: latest
+  branch:
+    description: Nombre del branch de git
+    default: main
+  schedule_pause_status:
+    description: Estado del schedule (PAUSED o UNPAUSED)
+    default: PAUSED
+
+artifacts:
+  default:
+    type: whl
+    build: uv build
+    path: .
+
+include:
+  - resources/01_ingestion_bronze.yml
+  - resources/02_transform_silver.yml
+  - resources/03_build_gold.yml
+  - resources/04_train_models.yml
+  - resources/05_refresh_monitor.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-7569ac42-a8ff.cloud.databricks.com/
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+  test:
+    mode: production
+    workspace:
+      host: https://dbc-7569ac42-a8ff.cloud.databricks.com/
+      root_path: /Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schedule_pause_status: UNPAUSED
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-7569ac42-a8ff.cloud.databricks.com/
+      root_path: /Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schedule_pause_status: UNPAUSED

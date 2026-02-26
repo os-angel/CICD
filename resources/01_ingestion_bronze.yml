@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    ingestion_bronze:
+      name: "weather-forecast7 - 01 Ingestion Bronze"
+      description: "Descarga pronosticos de OpenWeather para las 6 ciudades y los guarda en Bronze."
+
+      schedule:
+        quartz_cron_expression: "0 0 0/6 ? * *"
+        timezone_id: "America/Guatemala"
+        pause_status: ${var.schedule_pause_status}
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+            dependencies:
+              - ../dist/weather_forecast7-*.whl
+
+      tasks:
+        - task_key: ingest_data
+          environment_key: default
+          spark_python_task:
+            python_file: "../scripts/ingest_data.py"
+            parameters:
+              - "--env"
+              - "${bundle.target}"
+              - "--root_path"
+              - "${workspace.root_path}"
